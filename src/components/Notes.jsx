@@ -22,14 +22,14 @@ export default function Notes({ state, refresh }) {
     setBusy(true);
     try {
       const result = await api.addNote({ title, body, subject });
+      await refresh();
+      setTitle('');
+      setBody('');
       setNotice(
         `Saved "${result.note.title}" — generated ${result.cards.length} flashcard${result.cards.length === 1 ? '' : 's'} (${
           result.engine === 'ai' ? 'AI model' : 'built-in study engine'
         }).`
       );
-      setTitle('');
-      setBody('');
-      await refresh();
     } catch (err) {
       setError(err.message);
     } finally {

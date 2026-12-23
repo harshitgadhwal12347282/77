@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { api } from '../api.js';
 
 const RATINGS = [
@@ -9,25 +9,29 @@ const RATINGS = [
 ];
 
 export default function Review({ state, refresh, dueCards }) {
-  const [queue, setQueue] = useState(() => dueCards.map((c) => c.id));
+  // Only the ids rated in this session are kept; the queue itself is derived
+  // from the live app state so freshly generated cards show up immediately.
+  const [done, setDone] = useState([]);
+  const [aheadMode, setAheadMode] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [error, setError] = useState('');
   const [reviewed, setReviewed] = useState(0);
-  const [ahead, setAhead] = useState(false);
 
-  useEffect(() => {
-    if (!ahead) setQueue(dueCards.map((c) => c.id));
-  }, [dueCards, ahead]);
+  const queue = useMemo(() => {
+    const base = aheadMode
+      ? [...state.cards].sort((a, b) => a.dueAt - b.dueAt)
+      : dueCards;
+    return base.filter((c) => !done.includes(c.id));
+  }, [aheadMode, state.cards, dueCards, done]);
 
-  const cardsById = Object.fromEntries(state.cards.map((c) => [c.id, c]));
-  const current = queue.length ? cardsById[queue[0]] : null;
+  const current = queue[0] || null;
 
   async function rate(rating) {
     if (!current) return;
     setError('');
     try {
       await api.review(current.id, rating);
-      setQueue((q) => q.slice(1));
+      setDone((d) => [...d, current.id]);
       setRevealed(false);
       setReviewed((n) => n + 1);
       await refresh();
@@ -37,10 +41,8 @@ export default function Review({ state, refresh, dueCards }) {
   }
 
   function studyAhead() {
-    const now = Date.now();
-    const ids = [...state.cards].sort((a, b) => a.dueAt - b.dueAt).map((c) => c.id);
-    setAhead(true);
-    setQueue(ids.filter((id) => cardsById[id]?.dueAt > now || true));
+    setAheadMode(true);
+    setDone([]);
     setReviewed(0);
     setRevealed(false);
   }
@@ -75,15 +77,19 @@ export default function Review({ state, refresh, dueCards }) {
     );
   }
 
-  const progress = ahead ? 0 : dueCards.length ? Math.round(((dueCards.length - queue.length) / dueCards.length) * 100) : 0;
+  const progress = aheadMode
+    ? 0
+    : dueCards.length
+      ? Math.round(((dueCards.length - queue.length) / dueCards.length) * 100)
+      : 0;
 
   return (
     <div className="page">
       <div className="review-top">
         <span className="muted">
-          {ahead ? 'Study ahead' : 'Due today'}: {queue.length} card{queue.length === 1 ? '' : 's'} left
+          {aheadMode ? 'Study ahead' : 'Due today'}: {queue.length} card{queue.length === 1 ? '' : 's'} left
         </span>
-        {!ahead && (
+        {!aheadMode && (
           <div className="progress">
             <div className="progress-bar" style={{ width: `${progress}%` }} />
           </div>
