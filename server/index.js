@@ -1,10 +1,8 @@
 import { createApp } from './app.js';
 
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = '0.0.0.0';
-
 const app = createApp();
 
-app.listen(PORT, HOST, () => {
-  console.log(`StudyMate listening on http://${HOST}:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`StudyMate listening on http://0.0.0.0:${PORT}`);
 });
