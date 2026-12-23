@@ -35,10 +35,14 @@ export default function App() {
     refresh();
   }, [refresh]);
 
+  // The server marks each card with `due` so card scheduling never depends on
+  // the browser's clock.
   const dueCards = useMemo(() => {
     if (!state) return [];
-    const now = Date.now();
-    return state.cards.filter((c) => c.dueAt <= now).sort((a, b) => a.dueAt - b.dueAt);
+    const now = state.serverNow ?? Date.now();
+    return state.cards
+      .filter((c) => (typeof c.due === 'boolean' ? c.due : c.dueAt <= now))
+      .sort((a, b) => a.dueAt - b.dueAt);
   }, [state]);
 
   const subjects = useMemo(() => {

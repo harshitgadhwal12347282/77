@@ -18,13 +18,17 @@ export function createApp() {
   app.get('/api/state', async (_req, res) => {
     const state = await readState();
     const now = Date.now();
-    const due = state.cards.filter((c) => c.dueAt <= now).length;
+    // Due-ness is decided on the server: the browser clock can differ from
+    // the container clock, which would hide cards that are already due.
+    const cards = state.cards.map((c) => ({ ...c, due: c.dueAt <= now }));
+    const due = cards.filter((c) => c.due).length;
     res.json({
       notes: state.notes,
-      cards: state.cards,
+      cards,
       tasks: state.tasks,
       chat: state.chat,
       dueCount: due,
+      serverNow: now,
       ai: aiStatus(),
     });
   });

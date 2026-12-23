@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
-function fmtDue(dueAt) {
-  const diff = dueAt - Date.now();
+function fmtDue(dueAt, serverNow) {
+  const diff = dueAt - (serverNow ?? Date.now());
   if (diff <= 0) return 'Due now';
   const hours = Math.round(diff / 3600000);
   if (hours < 24) return `In ${hours}h`;
@@ -24,11 +24,11 @@ export default function Dashboard({ state, dueCards, onNavigate }) {
     for (const c of cards) {
       const entry = map.get(c.subject) || { subject: c.subject, notes: 0, cards: 0, due: 0 };
       entry.cards += 1;
-      if (c.dueAt <= Date.now()) entry.due += 1;
+      if (c.due === true || (c.due === undefined && c.dueAt <= (state.serverNow ?? Date.now()))) entry.due += 1;
       map.set(c.subject, entry);
     }
     return [...map.values()].sort((a, b) => b.cards - a.cards);
-  }, [notes, cards]);
+  }, [notes, cards, state.serverNow]);
 
   return (
     <div className="page">
@@ -103,7 +103,7 @@ export default function Dashboard({ state, dueCards, onNavigate }) {
                     <li key={card.id}>
                       <span className="queue-front">{card.front}</span>
                       <span className="tag">{card.subject}</span>
-                      <span className="due">{fmtDue(card.dueAt)}</span>
+                      <span className="due">{fmtDue(card.dueAt, state.serverNow)}</span>
                     </li>
                   ))}
                 </ul>
