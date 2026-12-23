@@ -1,0 +1,25 @@
+{
+  "name": "studymate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "StudyMate — an AI study assistant for students: notes to flashcards, spaced repetition, quizzes, planner and tutor chat.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "vite": "^7.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
