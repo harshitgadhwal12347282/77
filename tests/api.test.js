@@ -160,6 +160,12 @@ test('quiz refuses when there are fewer than two cards', async () => {
 });
 
 test('GET /api/state marks fresh cards as due using server time', async () => {
+  const created = await call('POST', '/api/notes', {
+    title: 'Fresh cards',
+    subject: 'Physics',
+    body: NOTE_BODY,
+  });
+  assert.equal(created.status, 201);
   const { status, data } = await call('GET', '/api/state');
   assert.equal(status, 200);
   assert.equal(typeof data.serverNow, 'number');
