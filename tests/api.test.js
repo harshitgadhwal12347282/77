@@ -158,3 +158,15 @@ test('quiz refuses when there are fewer than two cards', async () => {
   assert.equal(status, 400);
   assert.match(data.error, /note/i);
 });
+
+test('GET /api/state marks fresh cards as due using server time', async () => {
+  const { status, data } = await call('GET', '/api/state');
+  assert.equal(status, 200);
+  assert.equal(typeof data.serverNow, 'number');
+  assert.ok(data.cards.length > 0);
+  for (const card of data.cards) {
+    assert.equal(typeof card.due, 'boolean');
+    assert.equal(card.due, card.dueAt <= data.serverNow);
+  }
+  assert.equal(data.dueCount, data.cards.filter((c) => c.due).length);
+});
